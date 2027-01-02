@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#1f6b4a"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Buscador ambiental</title>
+<style>
+:root{--f:#f5f6f3;--c:#fff;--t:#1d2521;--s:#56625c;--b:#d3d9d4;--a:#1f6b4a;--at:#fff;--r:#a33a1c;--n:#e4f0e9}
+@media(prefers-color-scheme:dark){:root{--f:#151a18;--c:#1e2522;--t:#e8ece9;--s:#a7b3ac;--b:#38423d;--a:#7cc9a3;--at:#10201a;--r:#f0a083;--n:#24382f}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--f);color:var(--t);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px 16px 64px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+h1{font-size:1.5rem;line-height:1.2;margin:0}.s{color:var(--s);font-size:.875rem;margin:2px 0}.e{color:var(--r);font-size:.9rem;margin:6px 0}
+button{min-height:44px;padding:8px 18px;font:inherit;color:var(--t);background:var(--c);border:1px solid var(--b);border-radius:6px;cursor:pointer}
+button.p{background:var(--a);border-color:var(--a);color:var(--at);font-weight:600}button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+form{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 10px;margin:18px 0 12px}
+label{font-size:.8rem;color:var(--s);display:block;min-width:0}.x{grid-column:1/-1}
+input[type=search],select{display:block;width:100%;min-height:44px;margin-top:3px;padding:8px 10px;font:inherit;color:var(--t);background:var(--c);border:1px solid var(--b);border-radius:6px}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:.8rem;color:var(--s);padding:0;margin-bottom:4px}
+#con{display:flex;flex-wrap:wrap;gap:8px}#con label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;font-size:.925rem;color:var(--t);background:var(--c);border:1px solid var(--b);border-radius:6px;cursor:pointer}
+#con label:has(:checked){border-color:var(--a);background:var(--n)}#con input{width:18px;height:18px;margin:0;accent-color:var(--a)}#con span{color:var(--s)}
+#cui{background:var(--n);border-radius:8px;padding:14px 16px;margin:0 0 14px}#cui h2{font-size:1.1rem;margin:0 0 4px}#cui p{margin:0 0 10px;font-size:.925rem}
+#cui div{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}#cui a{color:var(--t)}
+ul{list-style:none;padding:0;margin:0}li{background:var(--c);border:1px solid var(--b);border-radius:8px;padding:14px 16px;margin:10px 0}
+li a{color:var(--t);font-weight:600;text-decoration-color:var(--a);text-underline-offset:3px;overflow-wrap:anywhere}
+.m{margin:6px 0 0;font-size:.875rem;color:var(--s);overflow-wrap:anywhere}.m b{color:var(--t);font-weight:600}.u{color:var(--r)}
+.g{display:inline-block;background:var(--n);color:var(--t);border-radius:4px;padding:1px 7px;margin:6px 6px 0 0;font-size:.78rem}
+button.k{min-height:28px;padding:1px 9px;margin:6px 6px 0 0;font-size:.8rem;text-decoration:underline;text-underline-offset:2px}
+
+@media(max-width:760px){form{grid-template-columns:1fr 1fr}}
+#fu{margin-top:40px}#fu h2{font-size:1.2rem;margin:0 0 4px}#fu h3{font-size:1rem;margin:22px 0 4px}.fs li{display:grid;grid-template-columns:1.1fr 1.6fr 1.3fr;gap:4px 16px;background:none;border:0;border-bottom:1px solid var(--b);border-radius:0;margin:0;padding:10px 0}.si{font-weight:600}
+@media(max-width:760px){.fs li{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><div><h1>Buscador ambiental</h1><p class="s" id="act" role="status"></p></div></header>
+<div id="err"></div>
+<div id="app">
+<form id="f">
+<label class="x">Buscar por palabra, entidad, número o CUI<input id="q" type="search" autocomplete="off" placeholder="Ejemplo: impacto ambiental, o un CUI de siete dígitos"></label>
+<fieldset class="x filtro"><legend>Concepto</legend><div id="con"></div></fieldset>
+<label class="filtro">Situación<select id="situacion"><option value="vigente">Abiertos o por confirmar</option><option value="nuevo">Nuevos en la última lectura</option><option value="todo">Todos</option></select></label>
+<label class="filtro">Región<select id="region"><option value="">Todas</option></select></label>
+<label class="filtro">Tema<select id="tema"><option value="">Todos</option></select></label>
+<label class="filtro">Fuente<select id="fuente"><option value="">Todas</option></select></label>
+</form>
+<section id="cui" hidden><h2></h2><p></p><div><a id="ficha" target="_blank" rel="noopener">Ver la inversión en Invierte.pe</a></div></section>
+<p class="s" id="cta" role="status"></p><ul id="l"></ul><button id="mas" type="button" hidden>Mostrar más</button>
+<section id="fu"><h2>Dónde se busca</h2><p id="fr"></p><div id="fl"></div></section>
+</div></main><script>
+const $=i=>document.getElementById(i),n=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const fe=(s,h)=>{if(!s)return"";const[a,m,d]=s.slice(0,10).split("-");return`${+d}/${m}/${a}`+(h&&s.slice(11)&&!/^(00:00|23:59)/.test(s.slice(11))?" "+s.slice(11):"")};
+const mil=x=>Number(x).toLocaleString("es-PE",{maximumFractionDigits:0}),nor=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const lima=(h=0)=>new Date(Date.now()+(h-5)*36e5).toISOString().slice(0,16),menor=x=>x.i[0]==="m",otra=x=>x.i[0]==="x",origen=x=>x.f||(menor(x)?"SEACE hasta 8 UIT":"SEACE más de 8 UIT");
+let D={filas:[],conceptos:[],temas:[],fuentes:[]},tope=40,turno=0;const cache={};
+// Hasta 8 UIT la fecha es el cierre real. En el resto es la de registro o consultas: un proceso reciente sin adjudicar queda por confirmar.
+function sit(x){if(/^(adjudicado|culminado|cancelado|desierto|nulo|retirado|cerrado)$/i.test(x.s||""))return"c";if(x.c>=lima()&&x.c<"2100")return"a";if(otra(x))return x.c?"c":(x.p||x.v)>=lima(-1440)?"b":"c";return!menor(x)&&x.p>=lima(-720)?"b":"c"}
+const plazo=x=>{const s=sit(x);if(otra(x))return s==="a"?"Cierra el "+fe(x.c,1):s==="b"?"Sin fecha de cierre en la lista; revisa el aviso":x.s||"Plazo vencido";return s==="a"?(menor(x)?"Cotiza hasta el ":"Registro o consultas hasta el ")+fe(x.c,1):s==="b"?(x.c?`Registro hasta el ${fe(x.c)}; revisa si aún recibe ofertas`:"Sin fecha de cierre en los datos; revisa la ficha"):x.s&&!/vigente|convocado/i.test(x.s)?x.s:"Plazo vencido"};
+const enlace=x=>otra(x)?(/^https?:\/\//.test(x.l)?x.l:"#"):(menor(x)?"https://prod6.seace.gob.pe/buscador-publico/contrataciones/":"https://contratacionesabiertas.oece.gob.pe/proceso/")+encodeURIComponent(x.i.slice(1));
+function tarjeta(x){const li=n("li"),a=n("a","",x.d||x.n||"Sin descripción");a.href=enlace(x);a.target="_blank";a.rel="noopener";
+ const m=n("p","m");m.append(n("b","",x.e),[x.r?" · "+x.r:"",x.m?` · ${x.w||"S/"} ${mil(x.m)}`:"",x.n?" · "+x.n:""].join(""));
+ const f=n("p","m");f.append(x.p?`Publicado el ${fe(x.p)} · `:`Visto desde el ${fe(x.v)} · `,n("span",sit(x)==="a"&&x.c<lima(48)?"u":"",plazo(x)));
+ li.append(a,m,f,n("span","g o",origen(x)),n("span","g",D.conceptos[x.k]),...(x.t||[]).map(t=>n("span","g",D.temas[t])));
+ (x.u||"").split(" ").filter(Boolean).forEach(c=>{const b=n("button","k","CUI "+c);b.type="button";b.title="Ver todos los contratos de esta inversión";b.onclick=()=>{$("q").value=c;cambiar();scrollTo(0,0)};li.append(b)});return li}
+function pintar(r,vacio){const o={a:0,b:1,c:2};r.sort((x,y)=>{const a=sit(x),b=sit(y);return o[a]-o[b]||(a==="a"?(x.c<y.c?-1:1):(x.p>y.p?-1:1))});
+ $("cta").textContent=r.length?`${mil(r.length)} ${r.length===1?"oportunidad":"oportunidades"}`:vacio;$("l").replaceChildren(...r.slice(0,tope).map(tarjeta));$("mas").hidden=r.length<=tope}
+async function ver(){const t=++turno,q=$("q").value.trim(),m=q.match(/^(?:cui\W*)?(\d{7})$/i),cui=m&&m[1];
+ $("cui").hidden=!cui;document.querySelectorAll(".filtro").forEach(e=>e.hidden=!!cui);
+ if(cui){const p=$("cui").querySelector("p");$("cui").querySelector("h2").textContent="CUI "+cui;$("ficha").href=`https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=${cui}&tipo=2`;p.textContent="Buscando…";
+  const g=cui.slice(-2);let r;try{r=cache[g]||=await traer(`cui/${g}.json?v=${D.generado}`)}catch{if(t===turno){p.textContent="No se pudo consultar. Revisa tu conexión e inténtalo de nuevo.";pintar([],"")}return}
+  if(t!==turno)return;const f=[...(r[cui]||[])];p.textContent=f.length?`Contratos de esta inversión desde el ${fe(D.desde)}, ambientales o no.`:`No hay contratos que citen este CUI desde el ${fe(D.desde)}. La ficha oficial puede mostrar los anteriores.`;return pintar(f,"")}
+ const w=nor(q).split(/\s+/).filter(Boolean),s=$("situacion").value,te=$("tema").value,re=$("region").value,fu=$("fuente").value;
+ const base=D.filas.filter(x=>(s==="todo"||sit(x)!=="c")&&(s!=="nuevo"||x.v>=D.lectura)&&(!te||(te==="-"?(x.t||[]).some(i=>!D.temas[i].startsWith("Descolmatación")):(x.t||[]).includes(D.temas.indexOf(te))))&&(!re||(x.r||"").split(", ").includes(re))&&(!fu||origen(x)===fu)&&w.every(p=>x.z.includes(p)));
+ const cs=[...$("con").querySelectorAll("input")],on=new Set(cs.filter(c=>c.checked).map(c=>+c.value));
+ cs.forEach(c=>c.parentNode.lastChild.textContent=mil(base.filter(x=>x.k===+c.value).length));
+ pintar(base.filter(x=>on.has(x.k)),"Ningún contrato cumple estos filtros. Prueba con “Todos” en Situación o marca más conceptos.")}
+function catalogo(au){$("fr").textContent=`El buscador lee solo ${au.length} de estas ${D.fuentes.length} fuentes. Las demás se consultan en su propia página.`;
+ [...new Set(D.fuentes.map(f=>f.g))].forEach(g=>{const u=n("ul","fs");D.fuentes.filter(f=>f.g===g).forEach(f=>{const li=n("li"),a=n("a","",f.n);a.href=f.u;a.target="_blank";a.rel="noopener";
+  li.append(a,n("span","s",f.q),n("span",au.includes(f)&&!f.e?"si":"no",au.includes(f)?(f.e?"Última lectura fallida: "+f.e:"Leída el "+fe(f.ok,1)):f.nota||"Consulta directa: no se puede leer automáticamente"));u.append(li)});$("fl").append(n("h3","",g),u)})}
+function cambiar(){tope=40;ver()}
+const traer=async u=>{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw Error("red");return r.json()};
+async function cargar(){$("act").textContent="Cargando los contratos…";try{D=await traer("datos.json")}catch{$("act").textContent="No se pudieron cargar los datos. Revisa tu conexión y vuelve a abrir la página.";return}
+ D.filas.forEach(x=>x.z=nor([x.d,x.e,x.n,x.r,x.u].join(" ")));
+ D.conceptos.forEach((k,i)=>{const l=n("label"),c=n("input");c.type="checkbox";c.value=i;c.checked=i<5;l.append(c,k,n("span"));$("con").append(l)});
+ D.temas.forEach(k=>$("tema").add(new Option(k,k)));$("tema").add(new Option("Todos menos descolmatación","-"),1);[...new Set(D.filas.flatMap(x=>(x.r||"").split(", ")))].filter(Boolean).sort().forEach(k=>$("region").add(new Option(k,k)));
+ const cen=D.fuentes.slice(0,2),ok=cen.map(f=>f.ok).filter(Boolean).sort()[0]||"",au=D.fuentes.filter(f=>f.ok||"e"in f);
+ [...new Set(D.filas.map(origen))].sort().forEach(k=>$("fuente").add(new Option(k,k)));catalogo(au);$("act").textContent=`Datos leídos el ${fe(ok,1)}. ${mil(D.total)} contratos revisados desde el ${fe(D.desde)}. `;{const a=n("a","",`Ver las ${D.fuentes.length} fuentes`);a.href="#fu";$("act").append(a)}
+ if(ok<lima(-24))$("err").append(n("p","e","Los datos tienen más de un día. Se actualizan cuando la computadora que lee el SEACE está encendida."));
+ cen.filter(f=>f.e).forEach(f=>$("err").append(n("p","e",`${f.n}: la última lectura falló, ${f.e}. Se muestra lo guardado antes.`)));ver()}
+let tq;$("q").addEventListener("input",()=>{clearTimeout(tq);tq=setTimeout(cambiar,180)});$("f").addEventListener("change",e=>{if(e.target.id!=="q")cambiar()});
+$("f").addEventListener("submit",e=>{e.preventDefault();cambiar();$("q").blur()});$("mas").onclick=()=>{tope+=40;ver()};cargar();
+</script></body></html>
